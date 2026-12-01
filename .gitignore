@@ -2,6 +2,10 @@
 /results/
 /result/
 
+# Composite task suites remain local and are not distributed on GitHub.
+/composite_tests/
+/composite_tests_v3/
+
 # External resources are prepared locally; retain test fixtures and oracles.
 /composite_assets/
 /runtime/public/

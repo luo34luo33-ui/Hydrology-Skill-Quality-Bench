@@ -1,11 +1,12 @@
 # External resources / 外部资源准备
 
 The GitHub distribution contains the benchmark software and all fixtures in
-`tests/`, `composite_tests/`, and `composite_tests_v3/`, including input data,
+the 183 atomic tasks in `tests/`, including input data,
 `expected/`, `golden_workspace/`, and test `result.json` files. Those references
 are grader-only and must never be exposed to candidate agents.
 
-仓库保留上述三套测试的完整输入与标准答案，包括测试内的实测水文数据副本。
+仓库保留上述 183 道原子任务的完整输入与标准答案。两套组合任务目录
+`composite_tests/` 和 `composite_tests_v3/` 仅本地保留，不随 GitHub 版本分发。
 它不包含实际运行结果、宿主机验收报告、认证回执、模型凭证或下列外部资源。
 克隆后可以检查任务结构；完整运行、科学程序复验和资源相关软件测试需要另备资源。
 
@@ -101,23 +102,22 @@ runs, start from `runtime/experiment.template.json` and follow
 ```powershell
 conda activate HydroTune-eval
 python -m harness.cli validate --suite atomic
-python -m harness.cli validate --tests-root composite_tests --suite composite
-python -m harness.cli validate --tests-root composite_tests_v3 --suite composite
 ```
 
 Software tests using only temporary synthetic fixtures can run without the
 external bundles. Some tests import `runtime/public/`, inspect frozen skills,
 read local inventories/reports, or launch the native scientific programs; the
-complete `python -m pytest -q` suite requires the relevant resources. Keep such
+complete `python -m pytest -q` suite requires the relevant resources and the
+separately supplied composite task suites. Keep such
 failures separate from resource-independent checks. Never silently certify the
 complete suite from a resource-limited run.
 
-The preserved revision-4 composite reference manifests also contain source
+The locally retained revision-4 composite reference manifests also contain source
 paths that the current `composite-scientific-v3` resolver rejects as
 `unsafe_source_path`. This is a pre-existing compatibility issue distinct from
 missing external bundles; obtaining those bundles alone does not resolve it.
-The upload preserves those references and the current scorer. Revision 5 has a
-separate suite and must be independently verified before formal comparison.
+Those references are not part of the GitHub distribution. Revision 5 has a
+separate local suite and must be independently verified before formal comparison.
 Legacy manifest-scope tests may still expect parent traversal that the current
 resolver forbids, and a pilot test expects older certification error wording.
 These compatibility expectations are preserved for a separate maintenance

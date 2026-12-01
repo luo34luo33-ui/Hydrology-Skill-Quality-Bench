@@ -6,12 +6,12 @@ The atomic suite now supports `no-skills`, `programs-only`, and `with-skills`, s
 
 ## Repository distribution and external resources
 
-This repository includes benchmark code, task definitions, all test inputs and hidden scoring references in `tests/`, `composite_tests/`, and `composite_tests_v3/`. Test `result.json`, `expected/`, and `golden_workspace/` files are fixtures and remain versioned. Hidden references must never be staged into a candidate agent workspace.
+The GitHub version includes 183 atomic tasks in `tests/`, with all test inputs and hidden scoring references. The composite task suites are not distributed. Test `result.json`, `expected/`, and `golden_workspace/` files are fixtures and remain versioned. Hidden references must never be staged into a candidate agent workspace.
 
 Actual run outputs, host acceptance/certification reports, provider configurations, frozen skills/programs, third-party binaries, and `composite_assets/` are not distributed. A fresh clone therefore cannot run the complete experiment or every software test until external resources have been prepared. See [external resource preparation](docs/EXTERNAL_RESOURCES.md) for paths, versions, preparation commands, and validation limits. No previous host's certification is transferable to a fresh installation.
 
 
-HSQB measures whether a hydrology skill suite improves a general CLI agent's scientific task completion. It includes 183 deterministic atomic tasks and 24 multi-step composite tasks. Both run in fresh non-interactive workspaces and are graded from scientific artifacts. Composite v2 supplies all facts and permissions upfront, with no user information added during execution.
+HSQB measures whether a hydrology skill suite improves a general CLI agent's scientific task completion. This distribution includes 183 deterministic atomic tasks, each run in a fresh non-interactive workspace and graded from scientific artifacts.
 
 HSQB is not a desktop-agent evaluation, a human test manager, a full basin workflow, a web dashboard, or an LLM-as-a-judge system. Level 2 platform integration and Level 3 real-basin case studies are intentionally outside this repository.
 
@@ -19,7 +19,7 @@ HSQB is not a desktop-agent evaluation, a human test manager, a full basin workf
 
 HSQB borrows the useful small-core patterns from [GPTomics/bioTaskBench](https://github.com/GPTomics/bioTaskBench): independent task invocation, explicit data staging, deterministic weighted criteria, grading after failed execution, and separate coverage and quality scores.
 
-The atomic suite keeps a small execution core. The separate composite suite adds three CLI event adapters, isolated container execution, paired repetitions and scientific-gate reporting. Shared features include: `primary_skill`/`secondary_skills`, skill-level aggregation, hydrology metrics, paired skill uplift, and strict hidden-expected isolation. Unlike the reference Codex wrapper, HSQB starts exactly one agent invocation per task.
+The atomic suite keeps a small execution core. Features include `primary_skill`/`secondary_skills`, skill-level aggregation, hydrology metrics, paired skill uplift, and strict hidden-expected isolation. Unlike the reference Codex wrapper, HSQB starts exactly one agent invocation per task. Shared code and historical guides for composite experiments remain, but their task suites are not included in this distribution.
 
 The guiding principle is **Task-rich, Harness-light**. Scientific difficulty belongs in task data, hidden expected outputs, and deterministic graders—not in framework abstractions.
 
@@ -29,8 +29,6 @@ The guiding principle is **Task-rich, Harness-light**. Scientific difficulty bel
 harness/         task validation, execution, grading, aggregation, CLI
 scripts/         concrete CLI-agent wrappers
 tests/           183 atomic tasks (default suite)
-composite_tests/  24 composite tasks with hidden scientific DAGs
-composite_tests_v3/  revision 5 composite tasks and scoring references
 runtime/         build files and templates; external programs/skills prepared locally
 examples/        non-runnable task templates and reference artifacts
 tests_harness/   tests for the benchmark software itself
@@ -265,36 +263,6 @@ The test suite includes hidden-expected isolation, execution and timeout behavio
 New graders: `figure_contract_check` and `report_contract_check`, each with a task-local hidden `reference`. Figures are checked by decoded dimensions, metadata and scientific SVG geometry; reports by source evidence, scoped tables, controlled conclusions and paragraph review binding. Neither grader executes candidate code or uses an LLM judge. Native verification: `scripts/verify_bma_tasks.py`, `scripts/verify_atlas_tasks.py`, `scripts/verify_report_tasks.py`, using `HydroTune-eval`.
 
 
-## Composite benchmark (2026-10-05, v2)
+## Composite tasks
 
-24 tasks cover data preparation (8), model computation (12), and results analysis
-(4): all 24 support normal delivery. Tasks need at least
-three distinct scientific capabilities with actual artifact dependencies. Prompts
-name no Skill and reveal no hidden answers. Atomic coverage remains 41/41.
-
-```powershell
-conda activate HydroTune-eval
-python -m harness.cli validate --suite all
-python scripts/verify_composite_tasks.py
-python scripts/check_composite_repeatability.py
-python -m pytest -q
-python scripts/freeze_composite_unattended.py
-python scripts/audit_composite_unattended.py
-python -m harness.experiment --repetitions 1 --output results/composite-unattended-v2-r4
-```
-
-The last command creates a deterministic 144-run schedule without launching an
-Agent. `--suite atomic|composite|all` defaults to `atomic`. Composite outcomes use
-all-gate task success, task-level critical scientific errors, and information-item
-provided-setting usage counts; weighted scores remain diagnostic. No confirmation service is started. Agents may choose tools, code, execution order and equivalent implementations within the declared scientific constraints.
-
-The source datasets remain read-only. Supplemented values are labelled synthetic
-test data, with original missing records preserved. Both arms have identical
-scientific programs and basic interfaces; the skill arm additionally mounts the
-frozen 41 atomic skills and 3 workflows. Reference artifacts and hidden evaluation
-are never staged. Candidate-authored grading code and LLM judges are not used.
-
-See the [unattended v2 guide](docs/COMPOSITE_UNATTENDED_V2.zh-CN.md),
-[resource preparation](docs/EXTERNAL_RESOURCES.md), and
-[development rules](composite_tests/DEVELOPMENT_RULES.md).
-Install Docker separately and ensure it is available on PATH with the required execution permissions. New unattended smoke, isolation and budget certifications are separate from old certificates. Actual Agent runs are reported separately from reference computations.
+The composite task suites are not included in the GitHub version. Shared implementation code and historical documentation remain for local use; composite commands and tests require separately supplied task directories. The published benchmark contains 183 atomic tasks.

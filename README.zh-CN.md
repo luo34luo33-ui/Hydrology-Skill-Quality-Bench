@@ -4,12 +4,12 @@
 
 ## 仓库发布范围与外部资源
 
-仓库保留基准代码、任务定义，以及 `tests/`、`composite_tests/`、`composite_tests_v3/` 中全部测试输入和隐藏评分参考。测试内的 `result.json`、`expected/`、`golden_workspace/` 属于固定测试资产，随仓库上传；隐藏参考仍不得提供给候选 Agent。
+GitHub 版本包含 `tests/` 中的 183 道原子任务及其全部测试输入和隐藏评分参考，不发布两套组合任务。测试内的 `result.json`、`expected/`、`golden_workspace/` 属于固定测试资产，随仓库上传；隐藏参考仍不得提供给候选 Agent。
 
 实际运行结果、宿主机验收／认证报告、provider 配置、冻结技能／程序、第三方二进制和 `composite_assets/` 不随仓库发布。因此，克隆后须另行准备资源，才能运行完整实验及全部软件测试。准备入口、路径、版本和验证限制见[外部资源准备说明](docs/EXTERNAL_RESOURCES.md)。原宿主机的认证不能作为新环境的认证。
 
 
-HSQB 用于衡量水文技能套件能否提升通用 CLI Agent 完成科学任务的能力，包含 183 道确定性原子题和 24 道多步骤组合题。两类均在全新、无交互的 workspace 中执行并按科学成果评分；组合题 v2 启动前提供完备资料，运行中不补充用户信息。
+HSQB 用于衡量水文技能套件能否提升通用 CLI Agent 完成科学任务的能力。本发布版本包含 183 道确定性原子题，均在全新、无交互的 workspace 中执行并按科学成果评分。
 
 原子套件新增 `no-skills / programs-only / with-skills` 三组入口及共享公共契约。实现、命令和实际验收阻断项见 [原子三组对照说明](docs/ATOMIC_THREE_ARM.zh-CN.md)。正式运行须通过新的独立认证；旧两组结果不并入新实验。
 
@@ -19,7 +19,7 @@ HSQB 不是桌面 Agent 评测系统、人工测试管理工具、完整流域�
 
 HSQB 借鉴了 [GPTomics/bioTaskBench](https://github.com/GPTomics/bioTaskBench) 中适合轻量 Benchmark 的设计：每个 Task 独立调用、显式 staging 输入数据、确定性加权评分、Agent 执行失败后仍对已有 artifacts 评分，以及将覆盖率和质量分数分开统计。
 
-原子套件保留轻量执行核心；独立的组合套件增加三种 CLI 的事件适配、隔离容器执行、配对重复及科学闸门统计。共享能力包括：`primary_skill`/`secondary_skills`、Skill 级聚合、水文指标、成对 Skill uplift，以及严格的 hidden expected 隔离。与参考项目的 Codex wrapper 不同，HSQB 对每道任务只启动一次 Agent invocation。
+原子套件保留轻量执行核心，包括 `primary_skill`/`secondary_skills`、Skill 级聚合、水文指标、成对 Skill uplift，以及严格的 hidden expected 隔离。与参考项目的 Codex wrapper 不同，HSQB 对每道任务只启动一次 Agent invocation。组合实验的共用代码与历史指南仍保留，但本发布版本不包含其任务套件。
 
 项目原则是：**Task-rich, Harness-light**。科学复杂性应存在于 Task 数据、hidden expected 和确定性 grader 中，而不是存在于复杂的框架抽象中。
 
@@ -29,8 +29,6 @@ HSQB 借鉴了 [GPTomics/bioTaskBench](https://github.com/GPTomics/bioTaskBench)
 harness/         Task 校验、执行、评分、聚合与 CLI
 scripts/         具体 CLI Agent 的启动 wrapper
 tests/           183 道原子题（默认套件）
-composite_tests/  24 道组合题、可见输入和隐藏科学依赖
-composite_tests_v3/  修订号 5 组合题及评分参考
 runtime/         构建文件和配置模板；程序与技能另行准备
 examples/        不参与运行的 Task 模板与参考 artifacts
 tests_harness/   Benchmark 软件自身的测试
@@ -267,27 +265,6 @@ hydroSkillBench validate
 新增 `figure_contract_check` 和 `report_contract_check`，均使用任务本地隐藏 `reference`。图件检查解码尺寸、元数据及SVG科学图层；报告检查原始证据、时段表格、受控结论和逐段审查绑定。评分器不执行候选代码，不使用模型裁判。使用 `HydroTune-eval` 运行 `scripts/verify_bma_tasks.py`、`scripts/verify_atlas_tasks.py`、`scripts/verify_report_tasks.py` 完成确定性原生脚本验收。
 
 
-## 组合任务与技能对照（2026-10-05，v2）
+## 组合任务
 
-数据处理 8、模型计算 12、结果分析 4，共 24 道组合题，全部正常交付。
-正常题至少需要三种不同科学能力及真实成果依赖。公开提示不点名 Skill、不提供
-隐藏答案。原子覆盖仍独立保持 41/41，总计 207 道定义。
-
-```powershell
-conda activate HydroTune-eval
-python -m harness.cli validate --suite all
-python scripts/verify_composite_tasks.py
-python scripts/check_composite_repeatability.py
-python -m pytest -q
-python scripts/freeze_composite_unattended.py
-python scripts/audit_composite_unattended.py
-python -m harness.experiment --repetitions 1 --output results/composite-unattended-v2-r4
-```
-
-最后一条仅生成 144 次固定配对调度，不启动 Agent。`--suite atomic|composite|all`
-默认 `atomic`。新版不启动确认服务，评分检查任务成功、关键科学错误和已提供设定的正确使用。
-工具、代码、步骤和等价实现可自主选择，指定模型、参数、评价目标与预算保持约束。
-
-详见[无交互 v2 说明](docs/COMPOSITE_UNATTENDED_V2.zh-CN.md)和[本地报告生成与资源准备](docs/EXTERNAL_RESOURCES.md)。Docker 须另外安装，并提供其 PATH 和所需执行权限。
-新版已有独立的无交互烟雾、网络隔离与预算认证；旧版认证不能用于新版。
-真实 Agent 验证情况单列，参考计算不代替真实运行。
+两套组合任务目录不随 GitHub 版本发布。共用实现代码与历史文档保留供本地使用；组合命令和相关软件测试需要另外提供任务目录。本发布版本的基准任务数量为 183 道原子题。
